@@ -1,8 +1,13 @@
+using BackendApi.Persistence;
+using Microsoft.EntityFrameworkCore;
 using Scalar.AspNetCore;
 
 
 var builder = WebApplication.CreateBuilder(args);
-
+builder.Services.AddDbContext<AppDbContext>(opt =>
+{
+    opt.UseSqlite(builder.Configuration.GetConnectionString("DefaultConnection"));
+});
 // Add services to the container.
 
 builder.Services.AddControllers();
@@ -24,4 +29,19 @@ app.UseAuthorization();
 
 app.MapControllers();
 
+
+using var scope = app.Services.CreateScope();
+var services = scope.ServiceProvider;
+try
+{
+    var context = services.GetRequiredService<AppDbContext>();
+    await context.Database.MigrateAsync();
+    await DbInit.SeedData(context);
+}
+catch (Exception x) 
+{
+    var logger = services.GetRequiredService<ILogger<Program>>();
+    logger.LogError(x,  "An Error Occured During Migration");
+    Console.WriteLine(x);
+}
 app.Run();

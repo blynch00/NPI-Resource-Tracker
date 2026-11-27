@@ -8,4 +8,7 @@ NPPES_Data_Dissemination_July_2026_V2/
 **/NPPES_Data_Dissemination_July_2026_V2.zip
 **/node_modules/**
 **/.DS_Store
-clean_sample_data.csv
+clean_sample_data.csv.vscode/
+
+.vscode/
+*.db

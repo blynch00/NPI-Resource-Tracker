@@ -1,8 +1,12 @@
+using System.ComponentModel.DataAnnotations;
+
 namespace BackendApi.Models;
 
 public class Provider
 {
-    public string  Npi {get;set;} = "";
-    public string ? FirstName {get;set;}
-    public string ? LastName {get;set;}
+    [Key]
+    public required string  Npi {get;set;}
+    public required string  FirstName {get;set;}
+    public  required string  LastName {get;set;}
+    public required string State {get;set;}
 }
