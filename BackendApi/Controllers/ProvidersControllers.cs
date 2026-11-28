@@ -1,25 +1,23 @@
+using BackendApi.Application.Providers.Queries;
 using BackendApi.Models;
-using BackendApi.Persistence;
+using MediatR;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 
 
 namespace BackendApi.Controllers;
 
 [ApiController]
 [Route("[controller]")]
-public class ProvidersController(AppDbContext context) : ControllerBase
+public class ProvidersController(IMediator mediator) : ControllerBase
 {
     [HttpGet]
     public async Task<ActionResult<List<Provider>>> GetProviders()
     {
-        return await context.Providers.ToListAsync();
+        return await mediator.Send(new GetProviderList.Query());
     }
-    [HttpGet("{id}")]
+    [HttpGet("{id}")] 
     public async Task<ActionResult<Provider>> GetProviderInfo(string id)
     {
-        var npi = await context.Providers.FindAsync(id);
-        if (npi == null) return NotFound();
-        return npi;
+        return await mediator.Send(new GetProviderInfo.Query{Npi = id});
     }
 }
