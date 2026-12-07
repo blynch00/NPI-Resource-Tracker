@@ -30,23 +30,23 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
-app.UseAuthorization();
 
 app.MapControllers();
 
-
-using var scope = app.Services.CreateScope();
-var services = scope.ServiceProvider;
-try
-{
-    var context = services.GetRequiredService<AppDbContext>();
-    await context.Database.MigrateAsync();
-    await DbInit.SeedData(context);
-}
-catch (Exception x) 
-{
-    var logger = services.GetRequiredService<ILogger<Program>>();
-    logger.LogError(x,  "An Error Occured During Migration");
-    Console.WriteLine(x);
+// Create Scope for database, then fill with seed data
+using (var scope = app.Services.CreateScope()){
+    var services = scope.ServiceProvider;
+    try
+    {
+        var context = services.GetRequiredService<AppDbContext>();
+        await context.Database.MigrateAsync();
+        await DbInit.SeedData(context);
+    }
+    catch (Exception x) 
+    {
+        var logger = services.GetRequiredService<ILogger<Program>>();
+        logger.LogError(x,  "An Error Occured During Migration");
+        Console.WriteLine(x);
+    }
 }
 app.Run();
