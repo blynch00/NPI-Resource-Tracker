@@ -5,7 +5,7 @@
 namespace BackendApi.Migrations
 {
     /// <inheritdoc />
-    public partial class SavedRequest : Migration
+    public partial class AddSavedRequest : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)

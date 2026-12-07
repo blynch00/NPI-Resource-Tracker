@@ -5,7 +5,6 @@ namespace BackendApi.Models;
 
 public record SavedRequest
 {
-    public required string Id {get;set;} = Guid.NewGuid().ToString();
     [Required] public required string Npi {get;init;}
     [Required] public required string UserId {get;init;}
 
