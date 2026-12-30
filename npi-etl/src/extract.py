@@ -1,21 +1,9 @@
 import pandas
 # Found as return object type when returning read_csv with chunk limit.
 from pandas.io.parsers.readers import TextFileReader
-from .config import NEW_FILE_NAME
+from .config import NEW_FILE_NAME, NPPES_COLUMNS
 import os
 from sqlalchemy import types
-NEW_HEADERS = [
-    "npi_code", 
-    "last_name", 
-    "first_name", 
-    "address_1", 
-    "address_2",
-    "city",
-    "state", 
-    "zip", 
-    "phone", 
-    "taxonomy_code"
-    ]
 
 def return_npi_csv(file_path="npi_data.csv") -> TextFileReader:
     '''
@@ -30,10 +18,10 @@ def return_npi_csv(file_path="npi_data.csv") -> TextFileReader:
         except Exception as error_msg:
             raise error_msg
     # Read csv into memory, in limited chunks
-    data_iterator= pandas.read_csv(file_path, skiprows=1, header = None, names=NEW_HEADERS, chunksize = 500000, sep=',', usecols=[0, 5, 6, 20, 21, 22, 23, 24, 26, 47], dtype='string')
+    data_iterator= pandas.read_csv(file_path, header = 0, chunksize = 500000, sep=',', usecols=list(NPPES_COLUMNS), dtype='string')
 
     # Return TextFileReader
     return data_iterator
 
 if __name__ == '__main__':
-    print(return_npi_csv("npi_data.csv"))
+    print(return_npi_csv("npi_data.csv"))

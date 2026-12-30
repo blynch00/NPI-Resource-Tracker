@@ -17,28 +17,42 @@ DEFAULT_HEADERS =  {
     "city": "XXXXX"
     }
 
-DATA_CASTS = { 
-    "npi_code": types.CHAR(10), 
-    "last_name": types.VARCHAR(150), 
-    "first_name": types.VARCHAR(150), 
-    "address_1": types.VARCHAR(150), 
-    "address_2": types.VARCHAR(150), 
-    "city": types.VARCHAR(150), 
-    "state": types.VARCHAR(150), 
-    "zip": types.VARCHAR(150), 
-    "phone": types.VARCHAR(150), 
-    "taxonomy_code": types.VARCHAR(150) 
+DATA_CASTS = {
+    "npi": types.CHAR(10),
+    "first_name": types.VARCHAR(100),
+    "last_name": types.VARCHAR(100),
+    "credential": types.VARCHAR(50),
+    "taxonomy_code": types.VARCHAR(10),
+    "city": types.VARCHAR(100),
+    "state": types.CHAR(2),
+    "postal_code": types.VARCHAR(10),
+    "phone": types.VARCHAR(20)
+    }
+
+NPPES_COLUMNS = {
+    "NPI": "npi",
+    "Entity Type Code": "entity_type",
+    "Provider Last Name (Legal Name)": "last_name",
+    "Provider First Name": "first_name",
+    "Provider Credential Text": "credential",
+    "Provider Business Practice Location Address City Name": "city",
+    "Provider Business Practice Location Address State Name": "state",
+    "Provider Business Practice Location Address Postal Code": "postal_code",
+    "Provider Business Practice Location Address Telephone Number": "phone",
+    **{f"Healthcare Provider Taxonomy Code_{n}": f"taxonomy_{n}" for n in range(1, 16)},
+    **{f"Healthcare Provider Primary Taxonomy Switch_{n}": f"switch_{n}" for n in range(1, 16)},
     }
 
 NEW_HEADERS = [
-    "npi_code", 
-    "last_name", 
-    "first_name", 
-    "address_1", 
-    "address_2",
+    "npi",
+    "first_name",
+    "last_name",
+    "credential",
+    "taxonomy_code",
     "city",
-    "state", 
-    "zip", 
-    "phone", 
-    "taxonomy_code"
+    "state",
+    "postal_code",
+    "phone"
     ]
+
+STATE_FILTER = "CO"

@@ -81,8 +81,8 @@ def main(arguments:list=sys.argv) -> None:
     '''
     # Load environment variables to connect to DB, get strings
     load_dotenv()
-    login = os.environ['DB_PATH']
-    table_name = os.environ['TABLE_NAME']
+    login = os.environ.get('DB_PATH')
+    table_name = os.environ.get('TABLE_NAME', 'providers')
 
     # Create engine type from SQLAlchemy, for use in load.py
     engine = sql_connection(login)
