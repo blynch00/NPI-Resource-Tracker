@@ -1,18 +1,27 @@
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
+using Microsoft.EntityFrameworkCore;
 
 namespace BackendApi.Models;
 
+[Table("saved")]
+[Index(nameof(UserId), nameof(ProviderNpi), IsUnique = true, Name = "ux_saved_user_provider")]
+[Index(nameof(ProviderNpi), Name = "ix_saved_provider_npi")]
 public class SavedProvider
 {
-    public string Id {get;set;} = Guid.NewGuid().ToString();
+    [Key]
+    [Column("id")]
+    public int Id { get; private set; }
 
-    [Required] [ForeignKey("Provider")]
-    public required string Npi {get;set;}
+    [Column("user_id")]
+    public required int UserId { get; init; }
 
-    public Provider Provider{get;set;} = null!;
+    [Column("provider_npi")]
+    public required string ProviderNpi { get; init; }
 
-    [Required] public required string UserId {get;set;}
-    public string? UserNote {get;set;}
-    public DateTime SavedAt {get;set;} = DateTime.UtcNow;
+    [ForeignKey(nameof(ProviderNpi))]
+    public Provider Provider { get; set; } = null!;
+
+    [Column("saved_at")]
+    public DateTime SavedAt { get; init; } = DateTime.UtcNow;
 }

@@ -20,56 +20,92 @@ namespace BackendApi.Migrations
             modelBuilder.Entity("BackendApi.Models.Provider", b =>
                 {
                     b.Property<string>("Npi")
-                        .HasColumnType("TEXT");
+                        .HasColumnType("TEXT")
+                        .HasColumnName("npi");
+
+                    b.Property<string>("City")
+                        .HasColumnType("TEXT")
+                        .HasColumnName("city");
+
+                    b.Property<string>("Credential")
+                        .HasColumnType("TEXT")
+                        .HasColumnName("credential");
 
                     b.Property<string>("FirstName")
-                        .IsRequired()
-                        .HasColumnType("TEXT");
+                        .HasColumnType("TEXT")
+                        .HasColumnName("first_name");
 
                     b.Property<string>("LastName")
                         .IsRequired()
-                        .HasColumnType("TEXT");
+                        .HasColumnType("TEXT")
+                        .HasColumnName("last_name");
+
+                    b.Property<string>("Phone")
+                        .HasColumnType("TEXT")
+                        .HasColumnName("phone");
+
+                    b.Property<string>("PostalCode")
+                        .HasColumnType("TEXT")
+                        .HasColumnName("postal_code");
+
+                    b.Property<string>("Specialty")
+                        .HasColumnType("TEXT")
+                        .HasColumnName("specialty");
 
                     b.Property<string>("State")
-                        .IsRequired()
-                        .HasColumnType("TEXT");
+                        .HasColumnType("TEXT")
+                        .HasColumnName("state");
+
+                    b.Property<string>("TaxonomyCode")
+                        .HasColumnType("TEXT")
+                        .HasColumnName("taxonomy_code");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("TEXT")
+                        .HasColumnName("updated_at");
 
                     b.HasKey("Npi");
 
-                    b.ToTable("Providers");
+                    b.HasIndex(new[] { "LastName", "State" }, "ix_providers_last_name_state");
+
+                    b.ToTable("providers");
                 });
 
             modelBuilder.Entity("BackendApi.Models.SavedProvider", b =>
                 {
-                    b.Property<string>("Id")
-                        .HasColumnType("TEXT");
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("id");
 
-                    b.Property<string>("Npi")
+                    b.Property<string>("ProviderNpi")
                         .IsRequired()
-                        .HasColumnType("TEXT");
+                        .HasColumnType("TEXT")
+                        .HasColumnName("provider_npi");
 
                     b.Property<DateTime>("SavedAt")
-                        .HasColumnType("TEXT");
+                        .HasColumnType("TEXT")
+                        .HasColumnName("saved_at");
 
-                    b.Property<string>("UserId")
-                        .IsRequired()
-                        .HasColumnType("TEXT");
-
-                    b.Property<string>("UserNote")
-                        .HasColumnType("TEXT");
+                    b.Property<int>("UserId")
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("user_id");
 
                     b.HasKey("Id");
 
-                    b.HasIndex("Npi");
+                    b.HasIndex(new[] { "ProviderNpi" }, "ix_saved_provider_npi");
 
-                    b.ToTable("SavedProviders");
+                    b.HasIndex(new[] { "UserId", "ProviderNpi" }, "ux_saved_user_provider")
+                        .IsUnique();
+
+                    b.ToTable("saved");
                 });
 
             modelBuilder.Entity("BackendApi.Models.SavedProvider", b =>
                 {
                     b.HasOne("BackendApi.Models.Provider", "Provider")
                         .WithMany()
-                        .HasForeignKey("Npi")
+                        .HasForeignKey("ProviderNpi")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
