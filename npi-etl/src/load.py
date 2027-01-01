@@ -1,7 +1,7 @@
 import pandas
 from sqlalchemy import types
 from .config import NEW_FILE_NAME, DATA_CASTS
-
+import os
 
 def load_npi_data(chunk:pandas.DataFrame, index=0, path_name=NEW_FILE_NAME, engine=None, table_name='providers') -> int:
     '''
@@ -11,11 +11,11 @@ def load_npi_data(chunk:pandas.DataFrame, index=0, path_name=NEW_FILE_NAME, engi
     # Added_lines will only change from 0 if engine exists + SQL Table is written to.
     added_lines = 0
     try:
+        if chunk.empty:
+            print(f"Chunk {index}: no rows- skipped.")
+            return 0
         # Headers used for csv file.
-        if index == 0:
-            added_headers = True
-        else:
-            added_headers = False
+        added_headers = not os.path.exists(path_name)
         if engine is None:
             print("Engine is None; CSV Only.")
         else:
@@ -31,12 +31,15 @@ def load_npi_data(chunk:pandas.DataFrame, index=0, path_name=NEW_FILE_NAME, engi
                 chunksize=5_000,
                 index=False
                 )
+            if added_lines is None:
+                added_lines = len(chunk)
     # If the SQL table should be written to, but to_sql returned 0, ValueError is raised,
             if added_lines == 0:
                 raise ValueError(f"ERROR: No rows were added to SQL DB.")
         # Write to csv; append header if first chunk, and append otherwise.
         chunk.to_csv(path_name, index=False, mode = 'a', header = added_headers)
-    except Exception:
-        print("rip")
+    except Exception as error_msg:
+        print(f"ERROR loading chunk {index}: {error_msg}")
+        raise
     
     return added_lines

@@ -1,0 +1,16 @@
+services:
+  mysql:
+    build:
+      context: ..
+      dockerfile: sql_db/Dockerfile
+    container_name: npi-mysql
+    ports:
+      - "3308:3306"
+    environment:
+      MYSQL_ROOT_PASSWORD: LocalRoot26!
+      MYSQL_DATABASE: npi
+    volumes:
+      - npi-mysql-data:/var/lib/mysql
+
+volumes:
+  npi-mysql-data:

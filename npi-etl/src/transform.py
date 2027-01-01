@@ -1,5 +1,5 @@
 import pandas
-from .config import DEFAULT_HEADERS, NPPES_COLUMNS, NEW_HEADERS, STATE_FILTER
+from .config import NPPES_COLUMNS, NEW_HEADERS, STATE_FILTER
 
 
                             # Each chunk is an individual DataFrame
@@ -27,7 +27,6 @@ def transform_npi_data(data_frame:pandas.DataFrame) -> pandas.DataFrame:
 
         data_frame = data_frame[NEW_HEADERS]
 
-        data_frame = data_frame.fillna(value=DEFAULT_HEADERS)
     except Exception as error_msg:
         raise error_msg
     #print(data_frame.head(100))

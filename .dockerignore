@@ -1,0 +1,6 @@
+.venv
+**/bin
+**/obj
+NPPES_*
+*.db
+.env
