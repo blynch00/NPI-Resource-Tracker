@@ -1,0 +1,49 @@
+name: Backend Test
+run-name: ${{ github.actor }} testing backend
+on:
+  pull_request:
+    branches: 
+      - main
+  push:
+    branches: 
+      - main
+jobs:
+  # First job- start MySQL, give to C# instance and run test suite
+  test:
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.0 # same as Docker in sql_db
+        env:
+          MYSQL_ROOT_PASSWORD: 11testpw11
+          MYSQL_DATABASE: npi
+        ports: 
+        - 3333:3306
+        options:
+      # What will run step by step
+    steps:
+    # Download repository
+    - name: Check out backend code
+      uses: actions/checkout@v7
+    # Download dotnet
+    - name: Install dotnet runtime
+      uses: actions/setup-dotnet@v6
+      with:
+        dotnet-version: '10.0.x'
+    # Get packages, build
+    - name: dotnet build with packages
+      run: dotnet build BackendApi/BackendApi.csproj
+    # Build xUnitTests
+    - name: dotnet build xUnitTests
+      run: dotnet build xUnitTests/xUnitTests.csproj
+    # Load schema and test data into MySQL
+    - name: load MySQl schema 
+      run: mysql -h 127.0.0.1 -P 3333 -u root -p11testpw11 < sql_db/npi_schema.sql
+
+    - name: load test data into MySQl
+      run: mysql -h 127.0.0.1 -P 3333 -u root -p11testpw11 < xUnitTests/test_data.sql
+    # Run all tests with xUnitTests, not building (as done above)
+    - name : run backend tests 
+      run: dotnet test xUnitTests --no-build 
+      env: 
+        ConnectionStrings__DefaultConnection: "Server=127.0.0.1;Port=3333;Database=npi;User=app;Password=LocalRoot26!"
