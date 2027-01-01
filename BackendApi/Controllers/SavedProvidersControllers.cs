@@ -1,8 +1,5 @@
-using System.ComponentModel.DataAnnotations;
-using System.Net.Mime;
 using BackendApi.Models;
 using BackendApi.Persistence;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -14,10 +11,12 @@ namespace BackendApi.Controllers
     {
    
         [HttpGet]
-        public async Task<ActionResult<List<SavedProvider>>> GetSavedTable()
+        public async Task<ActionResult<List<SavedProviderDto>>> GetSavedTable()
         {
-
+            // Test route- will return every saved row from every user
             var saved =  await context.SavedProviders
+            .OrderBy(p => p.Id)
+            .Take(10)
             .Select(s => new SavedProviderDto
             {
                 Id = s.Id,
@@ -41,13 +40,37 @@ namespace BackendApi.Controllers
             return Ok(saved);
         }
 
-        [HttpGet("{id}")]
-        public async Task<ActionResult<SavedProvider>> GetSavedRow(int id)
+        [HttpGet("{providerNpi}")]
+        public async Task<ActionResult<SavedProviderDto>> GetSavedRow(string providerNpi, [FromQuery] int userId = 1)
         {   
-            // FindAsync searches row by primary ID, so only 1 row max will return
-            var row = await context.SavedProviders.FindAsync(id);
-            if (row == null) return NotFound();
-            return Ok(row);
+
+            var returnSaved = await context.SavedProviders
+            .Where(p => p.ProviderNpi == providerNpi && p.UserId == userId)
+            .Select(s => new SavedProviderDto
+                {Id = s.Id,
+                SavedAt = s.SavedAt,
+                Provider = new ProviderDto
+                {
+                    Npi = s.Provider.Npi,
+                    FirstName = s.Provider.FirstName,
+                    LastName = s.Provider.LastName,
+                    Credential = s.Provider.Credential,
+                    TaxonomyCode = s.Provider.TaxonomyCode,
+                    Specialty = s.Provider.Specialty,
+                    City = s.Provider.City,
+                    State = s.Provider.State,
+                    PostalCode = s.Provider.PostalCode,
+                    Phone = s.Provider.Phone
+                }
+            })
+            .FirstOrDefaultAsync();
+            if (returnSaved == null) return NotFound();
+
+            else return Ok(returnSaved);
+        //     // FindAsync searches row by primary ID, so only 1 row max will return
+        //     var row = await context.SavedProviders.FindAsync(providerNpi);
+        //     if (row == null) return NotFound();
+        //     return Ok(row);
         }
 
         [HttpPost]
@@ -94,19 +117,19 @@ namespace BackendApi.Controllers
             
             return CreatedAtAction(
                 actionName: nameof(GetSavedRow),
-                routeValues: new {id = new_object.Id},
+                routeValues: new { providerNpi = new_object.ProviderNpi, userId = new_object.UserId },
                 value: return_row
             );
         
         }
 
-        [HttpDelete("{row_id}")]
-        public async Task<IActionResult> DeleteSavedRow(int row_id)
+        [HttpDelete("{providerNpi}")]
+        public async Task<IActionResult> DeleteSavedRow(string providerNpi, [FromQuery] int userId = 1)
         {
             // Deletes row by row_id, meaning it must have a valid id and must know id.
             // Check if row exists in table
-            var row = await context.SavedProviders.FirstOrDefaultAsync(r => r.Id == row_id);
-            if (row == null) return NotFound(new {Error = "No row of this Id was found."});
+            var row = await context.SavedProviders.FirstOrDefaultAsync(r => r.ProviderNpi == providerNpi && r.UserId == userId);
+            if (row == null) return NotFound(new {Error = "No row for this provider and user was found."});
 
             // Delete row and return 204
             context.SavedProviders.Remove(row);

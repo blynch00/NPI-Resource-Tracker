@@ -4,10 +4,11 @@ using Scalar.AspNetCore;
 
 
 var builder = WebApplication.CreateBuilder(args);
+// Pomelo ended support for MySQL at 9.0; using Oracle's package to connect to DB
+var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
 builder.Services.AddDbContext<AppDbContext>(opt =>
-{
-    opt.UseSqlite(builder.Configuration.GetConnectionString("DefaultConnection"));
-});
+    opt.UseMySQL(connectionString!)
+    );
 // Add services to the container.
 
 builder.Services.AddControllers();
@@ -31,20 +32,5 @@ app.UseHttpsRedirection();
 
 app.MapControllers();
 
-// Create Scope for database, then fill with seed data
-using (var scope = app.Services.CreateScope()){
-    var services = scope.ServiceProvider;
-    try
-    {
-        var context = services.GetRequiredService<AppDbContext>();
-        await context.Database.MigrateAsync();
-        await DbInit.SeedData(context);
-    }
-    catch (Exception x) 
-    {
-        var logger = services.GetRequiredService<ILogger<Program>>();
-        logger.LogError(x,  "An Error Occured During Migration");
-        Console.WriteLine(x);
-    }
-}
+
 app.Run();

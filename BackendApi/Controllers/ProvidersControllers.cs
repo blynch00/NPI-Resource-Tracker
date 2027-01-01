@@ -13,6 +13,7 @@ public class ProvidersController(AppDbContext context) : ControllerBase
     public async Task<ActionResult<List<ProviderDto>>> GetProviders()
     {
         var providers = await context.Providers
+            .Take(10)
             .Select(p => new ProviderDto
             {
                 Npi = p.Npi,
